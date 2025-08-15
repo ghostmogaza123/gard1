@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام جرد مطعم 23 يوليو الاصلي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="white" opacity="0.1"/></svg>') repeat;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateX(0) translateY(0); }
+            100% { transform: translateX(-50px) translateY(-50px); }
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 2.2em;
+            font-weight: bold;
+            opacity: 1;
+            position: relative;
+            z-index: 1;
+            color: #ffffff;
+            margin-top: 18px;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .controls {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            width: 200px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.25);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #1e7e34);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin: 2px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .inventory-table th {
+            background: linear-gradient(45deg, #6c757d, #495057);
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .inventory-table td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+            transition: background-color 0.3s ease;
+        }
+
+        .inventory-table tr:hover td {
+            background-color: #f8f9fa;
+        }
+
+        .inventory-table tr:nth-child(even) td {
+            background-color: #f8f9fa;
+        }
+
+        .inventory-table input {
+            width: 70px;
+            padding: 8px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .inventory-table input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+        }
+
+        .item-name {
+            font-weight: bold;
+            color: #495057;
+            background: linear-gradient(45deg, #e9ecef, #f8f9fa);
+            min-width: 120px;
+        }
+
+        .total-stock {
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            font-weight: bold;
+            color: #155724;
+        }
+
+        .sales-total {
+            background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+            font-weight: bold;
+            color: #721c24;
+        }
+
+        .remaining-stock {
+            background: linear-gradient(45deg, #d1ecf1, #bee5eb);
+            font-weight: bold;
+            color: #0c5460;
+        }
+
+        .sales-input {
+            background: linear-gradient(45deg, #fff3cd, #ffeaa7);
+        }
+
+        .footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg, #fff, #f8f9fa);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 2px solid #dee2e6;
+        }
+
+        .stat-card h3 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        @media (max-width: 768px) {
+            .control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .input-group input {
+                width: 100%;
+            }
+
+            .inventory-table {
+                font-size: 12px;
+            }
+
+            .inventory-table input {
+                width: 60px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        .action-btn {
+            background: none;
+            border: 1px solid #dee2e6;
+            color: #495057;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 1px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .add-column-btn {
+            background: linear-gradient(45deg, #28a745, #1e7e34);
+            color: white;
+        }
+
+        .remove-column-btn {
+            background: linear-gradient(45deg, #ffc107, #e0a800);
+            color: #212529;
+        }
+
+        .delete-item-btn {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        .actions-cell {
+            min-width: 120px;
+            vertical-align: middle;
+        }
+
+        .actions-cell .action-btn {
+            display: block;
+            margin: 2px auto;
+            width: 90%;
+        }
+
+        .logo-img {
+            display: block;
+            margin: 0 auto 10px auto;
+            max-width: 180px;
+            max-height: 180px;
+            border-radius: 50%;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <img src="logo.jpg" alt="لوجو الأصلي ٢٣ يوليو" class="logo-img">
+            <!-- <h1>🔥 نظام جرد مطعم المشويات 🔥</h1> -->
+            <p >اداره المخزن</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>إجمالي الأصناف</h3>
+                    <div class="number" id="totalItems">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>إجمالي المخزون</h3>
+                    <div class="number" id="totalStock">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>إجمالي المبيعات</h3>
+                    <div class="number" id="totalSales">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>المتبقي في المخزون</h3>
+                    <div class="number" id="totalRemaining">0</div>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="input-group">
+                    <label>اسم الصنف</label>
+                    <input type="text" id="itemName" placeholder="مثال: كفتة">
+                </div>
+                <div class="input-group">
+                    <label>الكمية الإجمالية</label>
+                    <input type="number" id="totalQuantity" placeholder="مثال: 50" min="0">
+                </div>
+                <button class="btn btn-primary" onclick="addItem()">إضافة صنف جديد</button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <table class="inventory-table" id="inventoryTable">
+                <thead>
+                    <tr id="tableHeader">
+                        <th>الصنف</th>
+                        <th>المجموع الكلي</th>
+                        <th>إجمالي المبيعات</th>
+                        <th>المتبقي (الجرد)</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="inventoryBody">
+                    <!-- Data will be inserted here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>&copy; 2025 نظام جرد مطعم 23 يوليو الاصلي - جميع الحقوق محفوظة</p>
+        </div>
+    </div>
+
+    <script>
+        let items = [];
+
+        // Initialize with sample data
+        function initializeData() {
+            items = [
+                { name: 'كفتة', total: 50, sales: [5, 3, 2] },
+                { name: 'كباب', total: 30, sales: [4, 2] },
+                { name: 'فراخ مشوية', total: 20, sales: [2, 1, 3, 1] }
+            ];
+            renderTable();
+            updateStats();
+        }
+
+        function addItem() {
+            const itemName = document.getElementById('itemName').value.trim();
+            const totalQuantity = parseInt(document.getElementById('totalQuantity').value) || 0;
+
+            if (itemName === '') {
+                alert('برجاء إدخال اسم الصنف');
+                return;
+            }
+
+            if (totalQuantity <= 0) {
+                alert('برجاء إدخال كمية صحيحة');
+                return;
+            }
+
+            // Check if item already exists
+            const existingItem = items.find(item => item.name === itemName);
+            if (existingItem) {
+                alert('هذا الصنف موجود بالفعل');
+                return;
+            }
+
+            const newItem = {
+                name: itemName,
+                total: totalQuantity,
+                sales: [0] // Start with one sales column
+            };
+
+            items.push(newItem);
+            
+            // Clear inputs
+            document.getElementById('itemName').value = '';
+            document.getElementById('totalQuantity').value = '';
+
+            renderTable();
+            updateStats();
+        }
+
+        function deleteItem(index) {
+            if (confirm('هل تريد حذف هذا الصنف؟')) {
+                items.splice(index, 1);
+                renderTable();
+                updateStats();
+            }
+        }
+
+        function addSalesColumn(itemIndex) {
+            items[itemIndex].sales.push(0);
+            renderTable();
+            updateStats();
+        }
+
+        function removeSalesColumn(itemIndex) {
+            if (items[itemIndex].sales.length > 1) {
+                items[itemIndex].sales.pop();
+                renderTable();
+                updateStats();
+            } else {
+                alert('يجب أن يكون هناك عمود مبيعات واحد على الأقل');
+            }
+        }
+
+        function updateSales(itemIndex, salesIndex, value) {
+            const numValue = parseInt(value) || 0;
+            items[itemIndex].sales[salesIndex] = Math.max(0, numValue);
+            updateRowCalculations(itemIndex);
+            updateStats();
+        }
+
+        function updateTotal(itemIndex, value) {
+            const numValue = parseInt(value) || 0;
+            items[itemIndex].total = Math.max(0, numValue);
+            updateRowCalculations(itemIndex);
+            updateStats();
+        }
+
+        function updateRowCalculations(itemIndex) {
+            const row = document.querySelector(`tr[data-item-index="${itemIndex}"]`);
+            if (!row) return;
+
+            const item = items[itemIndex];
+            const totalSales = item.sales.reduce((sum, sale) => sum + sale, 0);
+            const remaining = Math.max(0, item.total - totalSales);
+
+            // Update display
+            row.querySelector('.sales-total').textContent = totalSales;
+            row.querySelector('.remaining-stock').textContent = remaining;
+
+            // Update colors based on stock level
+            const remainingCell = row.querySelector('.remaining-stock');
+            if (remaining === 0) {
+                remainingCell.style.background = 'linear-gradient(45deg, #f8d7da, #f5c6cb)';
+                remainingCell.style.color = '#721c24';
+            } else if (remaining < item.total * 0.2) {
+                remainingCell.style.background = 'linear-gradient(45deg, #fff3cd, #ffeaa7)';
+                remainingCell.style.color = '#856404';
+            } else {
+                remainingCell.style.background = 'linear-gradient(45deg, #d1ecf1, #bee5eb)';
+                remainingCell.style.color = '#0c5460';
+            }
+        }
+
+        function getMaxSalesColumns() {
+            return Math.max(...items.map(item => item.sales.length), 0);
+        }
+
+        function renderTable() {
+            const thead = document.querySelector('#inventoryTable thead tr');
+            const tbody = document.getElementById('inventoryBody');
+            const maxSalesColumns = getMaxSalesColumns();
+
+            // Update header - dynamic based on max columns
+            let headerHTML = `
+                <th>الصنف</th>
+                <th>المجموع الكلي</th>
+            `;
+            
+            for (let i = 0; i < maxSalesColumns; i++) {
+                headerHTML += `<th>مبيعات ${i + 1}</th>`;
+            }
+            
+            headerHTML += `
+                <th>إجمالي المبيعات</th>
+                <th>المتبقي (الجرد)</th>
+                <th>إجراءات</th>
+            `;
+
+            thead.innerHTML = headerHTML;
+
+            // Update body
+            tbody.innerHTML = '';
+
+            items.forEach((item, itemIndex) => {
+                const totalSales = item.sales.reduce((sum, sale) => sum + sale, 0);
+                const remaining = Math.max(0, item.total - totalSales);
+
+                const row = document.createElement('tr');
+                row.setAttribute('data-item-index', itemIndex);
+                
+                let rowHTML = `
+                    <td class="item-name">${item.name}</td>
+                    <td class="total-stock">
+                        <input type="number" value="${item.total}" min="0" 
+                               onchange="updateTotal(${itemIndex}, this.value)">
+                    </td>
+                `;
+
+                // Add sales columns (fill empty ones if this item has fewer columns)
+                for (let i = 0; i < maxSalesColumns; i++) {
+                    if (i < item.sales.length) {
+                        rowHTML += `
+                            <td class="sales-input">
+                                <input type="number" value="${item.sales[i]}" min="0" 
+                                       onchange="updateSales(${itemIndex}, ${i}, this.value)">
+                            </td>
+                        `;
+                    } else {
+                        rowHTML += `<td class="sales-input">-</td>`;
+                    }
+                }
+
+                rowHTML += `
+                    <td class="sales-total">${totalSales}</td>
+                    <td class="remaining-stock">${remaining}</td>
+                    <td class="actions-cell">
+                        <button class="action-btn add-column-btn" onclick="addSalesColumn(${itemIndex})" title="إضافة عمود مبيعات">
+                            + عمود
+                        </button>
+                        <button class="action-btn remove-column-btn" onclick="removeSalesColumn(${itemIndex})" title="حذف عمود مبيعات">
+                            - عمود
+                        </button>
+                        <button class="action-btn delete-item-btn" onclick="deleteItem(${itemIndex})" title="حذف الصنف">
+                            حذف الصنف
+                        </button>
+                    </td>
+                `;
+
+                row.innerHTML = rowHTML;
+                tbody.appendChild(row);
+
+                // Update row calculations for styling
+                setTimeout(() => updateRowCalculations(itemIndex), 0);
+            });
+        }
+
+        function updateStats() {
+            const totalItems = items.length;
+            const totalStock = items.reduce((sum, item) => sum + item.total, 0);
+            const totalSalesSum = items.reduce((sum, item) => 
+                sum + item.sales.reduce((saleSum, sale) => saleSum + sale, 0), 0);
+            const totalRemaining = totalStock - totalSalesSum;
+
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('totalStock').textContent = totalStock;
+            document.getElementById('totalSales').textContent = totalSalesSum;
+            document.getElementById('totalRemaining').textContent = totalRemaining;
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+        });
+
+        // Add enter key support for inputs
+        document.getElementById('itemName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('totalQuantity').focus();
+            }
+        });
+
+        document.getElementById('totalQuantity').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addItem();
+            }
+        });
+    </script>
+</body>
+</html>
+
